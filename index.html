@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pendataan Warga RT.02</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* bg-gray-100 */
+        }
+        /* Custom scrollbar for better look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555; 
+        }
+        .section-card {
+            transition: all 0.3s ease;
+        }
+        .section-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        /* Loading Overlay */
+        #loadingOverlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3b82f6; /* blue-500 */
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay">
+        <div class="spinner mb-4"></div>
+        <p class="text-lg font-medium text-gray-700">Menyimpan Data...</p>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-blue-600 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 py-6 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Pendataan Warga RT.02</h1>
+                <p class="text-blue-100 mt-1 text-sm md:text-base">Sistem Informasi Kependudukan Tingkat RT</p>
+            </div>
+            <div class="hidden md:block">
+                <i class="fa-solid fa-users text-4xl text-blue-200 opacity-80"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow w-full max-w-5xl mx-auto px-4 py-8">
+        
+        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-8 rounded-r-md shadow-sm">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="fa-solid fa-circle-info text-yellow-400"></i>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm text-yellow-700">
+                        Harap isi data dengan sebenar-benarnya. Data akan disimpan secara aman dan digunakan hanya untuk keperluan administrasi RT.02.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <form id="pendataanForm" class="space-y-8">
+            
+            <!-- 01 — Data Kepala Keluarga -->
+            <section class="section-card bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="bg-gray-50 px-6 py-4 border-b border-gray-100 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded">01</span>
+                    <h2 class="text-lg font-semibold text-gray-800">Data Kepala Keluarga</h2>
+                </div>
+                <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <div class="space-y-2">
+                        <label for="namaKK" class="block text-sm font-medium text-gray-700">Nama Kepala Keluarga <span class="text-red-500">*</span></label>
+                        <input type="text" id="namaKK" name="namaKK" list="listWarga" autocomplete="off" required
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2.5 border"
+                            placeholder="Ketik atau pilih dari daftar...">
+                        <datalist id="listWarga"></datalist>
+                        <p class="text-xs text-blue-600 mt-1"><i class="fa-solid fa-bolt mr-1"></i>Ketik nama untuk memunculkan daftar dari database awal.</p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="noKK" class="block text-sm font-medium text-gray-700">No. Kartu Keluarga (KK) <span class="text-red-500">*</span></label>
+                        <input type="text" id="noKK" name="noKK" required pattern="[0-9]*"
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2.5 border"
+                            placeholder="16 Digit Angka">
+                        <p class="text-xs text-gray-500">Hanya masukkan angka.</p>
+                    </div>
+
+                    <div class="space-y-2 md:col-span-2">
+                        <label for="alamat" class="block text-sm font-medium text-gray-700">Alamat Lengkap (Blok/No) <span class="text-red-500">*</span></label>
+                        <textarea id="alamat" name="alamat" rows="2" required
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2.5 border"
+                            placeholder="Contoh: Blok A No. 12"></textarea>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="noWA" class="block text-sm font-medium text-gray-700">No. WhatsApp Aktif <span class="text-red-500">*</span></label>
+                        <input type="text" id="noWA" name="noWA" required
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2.5 border"
+                            placeholder="Contoh: 081234567890">
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="statusTinggal" class="block text-sm font-medium text-gray-700">Status Tinggal <span class="text-red-500">*</span></label>
+                        <select id="statusTinggal" name="statusTinggal" required
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2.5 border bg-white">
+                            <option value="" disabled selected>Pilih Status</option>
+                            <option value="Milik Sendiri">Milik Sendiri</option>
+                            <option value="Kontrak">Kontrak</option>
+                            <option value="Kos">Kos</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="jmlAnggota" class="block text-sm font-medium text-gray-700">Jumlah Anggota Keluarga (Total termasuk KK) <span class="text-red-500">*</span></label>
+                        <input type="number" id="jmlAnggota" name="jmlAnggota" min="1" required
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2.5 border"
+                            placeholder="Misal: 4">
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 02 — Data Anggota Keluarga -->
+            <section class="section-card bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="bg-gray-50 px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <span class="bg-blue-100 text-blue-800 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded">02</span>
+                        <h2 class="text-lg font-semibold text-gray-800">Data Anggota Keluarga</h2>
+                    </div>
+                    <button type="button" id="btnTambahAnggota" class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                        <i class="fa-solid fa-plus mr-1"></i> Tambah Anggota
+                    </button>
+                </div>
+                
+                <div class="p-6">
+                    <p class="text-sm text-gray-500 mb-4">Silakan tambahkan data anggota keluarga selain Kepala Keluarga (Istri, Anak, dll).</p>
+                    
+                    <!-- Container for Dynamic Rows -->
+                    <div id="anggotaContainer" class="space-y-4">
+                        <!-- Initial Row (Hidden by default, used as template) -->
+                        <div class="anggota-row bg-gray-50 p-4 rounded-lg border border-gray-200 relative hidden" id="anggotaTemplate">
+                            <button type="button" class="btnHapusAnggota absolute top-2 right-2 text-gray-400 hover:text-red-500 focus:outline-none" title="Hapus Anggota">
+                                <i class="fa-solid fa-times"></i>
+                            </button>
+                            <h3 class="text-sm font-medium text-gray-700 mb-3 border-b pb-2">Anggota <span class="nomor-urut"></span></h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-700">Nama Lengkap</label>
+                                    <input type="text" class="input-nama-anggota mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border" placeholder="Nama Anggota">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-700">NIK</label>
+                                    <input type="text" class="input-nik-anggota mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border" placeholder="16 Digit NIK" pattern="[0-9]*">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-700">Status Pekerjaan/Pendidikan</label>
+                                    <input type="text" class="input-pekerjaan-anggota mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border" placeholder="Misal: Pelajar / Karyawan Swasta">
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Active rows will be injected here -->
+                    </div>
+                    
+                    <!-- Hidden fields to store concatenated data for submission -->
+                    <input type="hidden" id="semuaNamaAnggota" name="semuaNamaAnggota">
+                    <input type="hidden" id="semuaNikAnggota" name="semuaNikAnggota">
+                    <input type="hidden" id="semuaPekerjaanAnggota" name="semuaPekerjaanAnggota">
+                </div>
+            </section>
+
+            <!-- 03 — Kepemilikan Kendaraan & Nomor polisi -->
+            <section class="section-card bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="bg-gray-50 px-6 py-4 border-b border-gray-100 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded">03</span>
+                    <h2 class="text-lg font-semibold text-gray-800">Kepemilikan Kendaraan & Plat Nomor</h2>
+                </div>
+                <div class="p-6">
+                    <p class="text-sm text-gray-500 mb-4">Sebutkan jenis kendaraan, jumlah, dan nomor polisinya.</p>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="kendaraan" class="block text-sm font-medium text-gray-700">Detail Kendaraan (Opsional)</label>
+                            <textarea id="kendaraan" name="kendaraan" rows="3"
+                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2.5 border"
+                                placeholder="Contoh: &#10;Mobil : B 1234 CDE&#10;Motor : F 567 GH"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 04 — Keterangan Perubahan -->
+            <section class="section-card bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="bg-gray-50 px-6 py-4 border-b border-gray-100 flex items-center">
+                    <span class="bg-blue-100 text-blue-800 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded">04</span>
+                    <h2 class="text-lg font-semibold text-gray-800">Keterangan Perubahan (Jika Ada)</h2>
+                </div>
+                <div class="p-6">
+                    <div class="space-y-4">
+                        <p class="text-sm text-gray-600">Pilih jenis perubahan data jika Anda melakukan pembaruan (Bisa pilih lebih dari satu atau kosongkan jika tidak ada).</p>
+                        
+                        <div class="space-y-2">
+                            <div class="flex items-start">
+                                <div class="flex items-center h-5">
+                                    <input id="perubahan_baru" name="keteranganPerubahan" type="checkbox" value="Ada Anggota Baru (Kelahiran / Pindah Masuk)" class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300 rounded">
+                                </div>
+                                <div class="ml-3 text-sm">
+                                    <label for="perubahan_baru" class="font-medium text-gray-700">Ada Anggota Baru (Kelahiran / Pindah Masuk)</label>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="flex items-center h-5">
+                                    <input id="perubahan_keluar" name="keteranganPerubahan" type="checkbox" value="Ada Anggota Pindah Keluar / Meninggal Dunia" class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300 rounded">
+                                </div>
+                                <div class="ml-3 text-sm">
+                                    <label for="perubahan_keluar" class="font-medium text-gray-700">Ada Anggota Pindah Keluar / Meninggal Dunia</label>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start">
+                                <div class="flex items-center h-5">
+                                    <input id="perubahan_status" name="keteranganPerubahan" type="checkbox" value="Perubahan Status Pekerjaan / Pendidikan" class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300 rounded">
+                                </div>
+                                <div class="ml-3 text-sm">
+                                    <label for="perubahan_status" class="font-medium text-gray-700">Perubahan Status Pekerjaan / Pendidikan</label>
+                                </div>
+                            </div>
+                            
+                             <div class="flex items-start">
+                                <div class="flex items-center h-5">
+                                    <input id="perubahan_lain" name="keteranganPerubahan" type="checkbox" value="Lainnya" class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300 rounded">
+                                </div>
+                                <div class="ml-3 text-sm">
+                                    <label for="perubahan_lain" class="font-medium text-gray-700">Lainnya</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Hidden field to store selected checkboxes as string -->
+                        <input type="hidden" id="keteranganPerubahanFinal" name="keteranganPerubahanFinal">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Action Buttons -->
+            <div class="flex justify-end pt-4 pb-8 space-x-4">
+                <button type="button" id="btnPreview" class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                    Lihat Preview
+                </button>
+                <button type="submit" id="btnSimpan" class="bg-blue-600 py-2 px-6 border border-transparent rounded-md shadow-sm text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors flex items-center">
+                    <i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan Data
+                </button>
+            </div>
+        </form>
+
+        <!-- Preview Area (Hidden by default) -->
+        <div id="previewArea" class="hidden mt-8 mb-12">
+            <h3 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">Preview Data yang akan disimpan</h3>
+            <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+                <div class="px-4 py-5 sm:px-6 bg-gray-50">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900" id="previewNamaKKTitle">Data Keluarga</h3>
+                    <p class="mt-1 max-w-2xl text-sm text-gray-500">Pastikan data sudah benar sebelum menekan tombol Simpan.</p>
+                </div>
+                <div class="border-t border-gray-200">
+                    <dl>
+                        <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <dt class="text-sm font-medium text-gray-500">No. KK</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2" id="prevNoKK">-</dd>
+                        </div>
+                        <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <dt class="text-sm font-medium text-gray-500">Alamat</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2" id="prevAlamat">-</dd>
+                        </div>
+                        <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <dt class="text-sm font-medium text-gray-500">No. WhatsApp</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2" id="prevNoWA">-</dd>
+                        </div>
+                        <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <dt class="text-sm font-medium text-gray-500">Status Tinggal</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2" id="prevStatus">-</dd>
+                        </div>
+                         <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <dt class="text-sm font-medium text-gray-500">Jumlah Anggota</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2" id="prevJml">-</dd>
+                        </div>
+                        
+                        <!-- Preview Anggota (Table format inside dt/dd) -->
+                        <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <dt class="text-sm font-medium text-gray-500">Daftar Anggota Keluarga</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                                <div class="overflow-x-auto rounded-md border border-gray-200">
+                                    <table class="min-w-full divide-y divide-gray-200">
+                                        <thead class="bg-gray-100">
+                                            <tr>
+                                                <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
+                                                <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
+                                                <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NIK</th>
+                                                <th scope="col" class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pekerjaan</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white divide-y divide-gray-200" id="prevTableAnggotaBody">
+                                            <!-- Rows populated by JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </dd>
+                        </div>
+
+                        <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <dt class="text-sm font-medium text-gray-500">Kendaraan</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2 whitespace-pre-wrap" id="prevKendaraan">-</dd>
+                        </div>
+                        <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <dt class="text-sm font-medium text-gray-500">Keterangan Perubahan</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2" id="prevPerubahan">-</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+            <div class="mt-4 flex justify-end">
+                <button type="button" id="btnConfirmSimpan" class="bg-green-600 py-2 px-6 border border-transparent rounded-md shadow-sm text-sm font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors">
+                    Ya, Data Sudah Benar & Simpan
+                </button>
+            </div>
+        </div>
+
+        <!-- Custom Alert Modal -->
+        <div id="customAlert" class="fixed inset-0 z-[100] hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+            <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" id="alertOverlay"></div>
+                <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-sm sm:w-full">
+                    <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                        <div class="sm:flex sm:items-start">
+                            <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full sm:mx-0 sm:h-10 sm:w-10" id="alertIconContainer">
+                                <!-- Icon injected by JS -->
+                            </div>
+                            <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                                <h3 class="text-lg leading-6 font-medium text-gray-900" id="alertTitle">Pesan</h3>
+                                <div class="mt-2">
+                                    <p class="text-sm text-gray-500" id="alertMessage">Deskripsi pesan.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                        <button type="button" id="alertCloseBtn" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm">
+                            Tutup
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 mt-auto">
+        <div class="max-w-5xl mx-auto px-4 py-4 text-center text-sm text-gray-500">
+            &copy; 2026 Pengurus RT.02. Dibangun untuk kemudahan administrasi warga.
+        </div>
+    </footer>
+
+    <script>
+        // GANTI URL INI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA SETELAH DEPLOY
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxIdGqdNLFX5AQ975SeUqAEjRCPvlM8I3wow7482tyZkdGeH2kvPG7F511VnjWgdVCU/exec'; 
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('pendataanForm');
+            const btnTambahAnggota = document.getElementById('btnTambahAnggota');
+            const anggotaContainer = document.getElementById('anggotaContainer');
+            const anggotaTemplate = document.getElementById('anggotaTemplate');
+            const btnPreview = document.getElementById('btnPreview');
+            const previewArea = document.getElementById('previewArea');
+            const btnConfirmSimpan = document.getElementById('btnConfirmSimpan');
+            let anggotaCount = 0;
+
+            // --- INTEGRASI DATA AWAL WARGA DARI GOOGLE SHEETS ---
+            // ID Sheet diambil dari tautan: https://docs.google.com/spreadsheets/d/1V7U4R7D_2Zr9vqB-yau7RdUIquHgKE1IpYrA6qvN7NE/edit
+            const SHEET_ID = '1V7U4R7D_2Zr9vqB-yau7RdUIquHgKE1IpYrA6qvN7NE';
+            const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
+            let dataWargaAwal = [];
+
+            function initDataWarga() {
+                fetch(GVIZ_URL)
+                    .then(res => res.text())
+                    .then(text => {
+                        // Ekstrak JSON dari response Google Viz
+                        const jsonString = text.substring(text.indexOf("(") + 1, text.lastIndexOf(")"));
+                        const data = JSON.parse(jsonString);
+                        const datalist = document.getElementById('listWarga');
+                        
+                        data.table.rows.forEach(row => {
+                            // Struktur file Excel Anda: Kolom A=NO(idx 0), B=BLOK(idx 1), C=NAMA(idx 2)
+                            if (row.c && row.c[1] && row.c[2]) {
+                                const blok = row.c[1].v ? String(row.c[1].v).trim() : '';
+                                const nama = row.c[2].v ? String(row.c[2].v).trim() : '';
+                                
+                                // Pastikan ini bukan baris judul/header
+                                if (nama && nama.toUpperCase() !== 'NAMA' && !nama.includes('DATA WARGA')) {
+                                    dataWargaAwal.push({ nama: nama, blok: blok });
+                                    
+                                    const option = document.createElement('option');
+                                    option.value = nama;
+                                    datalist.appendChild(option);
+                                }
+                            }
+                        });
+                    })
+                    .catch(err => console.error('Gagal mengambil data awal warga:', err));
+            }
+
+            initDataWarga();
+
+            // Auto-fill alamat ketika user memilih nama dari datalist
+            document.getElementById('namaKK').addEventListener('input', function(e) {
+                const selectedNama = e.target.value.trim().toLowerCase();
+                const selected = dataWargaAwal.find(w => w.nama.toLowerCase() === selectedNama);
+                
+                if (selected) {
+                    const alamatInput = document.getElementById('alamat');
+                    alamatInput.value = selected.blok;
+                    
+                    // Beri efek highlight agar user sadar alamat otomatis terisi
+                    alamatInput.classList.add('bg-blue-50', 'border-blue-400', 'transition-colors', 'duration-500');
+                    setTimeout(() => {
+                        alamatInput.classList.remove('bg-blue-50', 'border-blue-400');
+                    }, 1500);
+                }
+            });
+            // --- END INTEGRASI DATA AWAL ---
+
+            // --- FUNGSI CUSTOM ALERT (Pengganti alert() bawaan) ---
+            function showAlert(title, message, type = 'info') {
+                const modal = document.getElementById('customAlert');
+                const titleEl = document.getElementById('alertTitle');
+                const msgEl = document.getElementById('alertMessage');
+                const iconContainer = document.getElementById('alertIconContainer');
+                
+                titleEl.textContent = title;
+                msgEl.textContent = message;
+
+                // Reset classes
+                iconContainer.className = 'mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full sm:mx-0 sm:h-10 sm:w-10';
+                
+                if (type === 'success') {
+                    iconContainer.classList.add('bg-green-100');
+                    iconContainer.innerHTML = '<i class="fa-solid fa-check text-green-600 text-xl"></i>';
+                } else if (type === 'error') {
+                    iconContainer.classList.add('bg-red-100');
+                    iconContainer.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-red-600 text-xl"></i>';
+                } else if (type === 'warning') {
+                    iconContainer.classList.add('bg-yellow-100');
+                    iconContainer.innerHTML = '<i class="fa-solid fa-circle-exclamation text-yellow-600 text-xl"></i>';
+                } else {
+                    iconContainer.classList.add('bg-blue-100');
+                    iconContainer.innerHTML = '<i class="fa-solid fa-info text-blue-600 text-xl"></i>';
+                }
+
+                modal.classList.remove('hidden');
+            }
+
+            function hideAlert() {
+                document.getElementById('customAlert').classList.add('hidden');
+            }
+
+            document.getElementById('alertCloseBtn').addEventListener('click', hideAlert);
+            document.getElementById('alertOverlay').addEventListener('click', hideAlert);
+
+            // --- FUNGSI DYNAMIC ROW ANGGOTA KELUARGA ---
+            function tambahAnggota() {
+                anggotaCount++;
+                const newRow = anggotaTemplate.cloneNode(true);
+                newRow.id = `anggota_${anggotaCount}`;
+                newRow.classList.remove('hidden');
+                
+                // Update nomor urut
+                newRow.querySelector('.nomor-urut').textContent = anggotaCount;
+                
+                // Tambahkan event listener untuk tombol hapus
+                const btnHapus = newRow.querySelector('.btnHapusAnggota');
+                btnHapus.addEventListener('click', () => {
+                    newRow.remove();
+                    updateNomorUrutAnggota();
+                });
+
+                anggotaContainer.appendChild(newRow);
+            }
+
+            function updateNomorUrutAnggota() {
+                const rows = anggotaContainer.querySelectorAll('.anggota-row:not(#anggotaTemplate)');
+                anggotaCount = 0;
+                rows.forEach(row => {
+                    anggotaCount++;
+                    row.querySelector('.nomor-urut').textContent = anggotaCount;
+                });
+            }
+
+            // Inisialisasi 1 baris kosong secara default saat halaman dimuat
+            tambahAnggota();
+
+            btnTambahAnggota.addEventListener('click', tambahAnggota);
+
+            // --- STREAMING_CHUNK:Logika Pengumpulan Data... ---
+            // --- FUNGSI MENGUMPULKAN DATA FORM ---
+            function kumpulkanDataAnggota() {
+                const rows = anggotaContainer.querySelectorAll('.anggota-row:not(#anggotaTemplate)');
+                let arrNama = [];
+                let arrNik = [];
+                let arrPekerjaan = [];
+
+                rows.forEach((row, index) => {
+                    const nama = row.querySelector('.input-nama-anggota').value.trim();
+                    const nik = row.querySelector('.input-nik-anggota').value.trim();
+                    const pekerjaan = row.querySelector('.input-pekerjaan-anggota').value.trim();
+
+                    // Hanya masukkan ke array jika nama diisi
+                    if (nama) {
+                        arrNama.push(`${index + 1}. ${nama}`);
+                        arrNik.push(`${index + 1}. ${nik || '-'}`);
+                        arrPekerjaan.push(`${index + 1}. ${pekerjaan || '-'}`);
+                    }
+                });
+
+                // Gabungkan menjadi string dengan newline (karena permintaan format Teks Paragraf)
+                // Menggunakan \n agar di Google Sheet terbaca ganti baris (Alt+Enter)
+                document.getElementById('semuaNamaAnggota').value = arrNama.join('\n');
+                document.getElementById('semuaNikAnggota').value = arrNik.join('\n');
+                document.getElementById('semuaPekerjaanAnggota').value = arrPekerjaan.join('\n');
+
+                return { arrNama, arrNik, arrPekerjaan }; // Return array for preview purpose
+            }
+
+            function kumpulkanKeteranganPerubahan() {
+                const checkboxes = document.querySelectorAll('input[name="keteranganPerubahan"]:checked');
+                let values = [];
+                checkboxes.forEach((cb) => {
+                    values.push(cb.value);
+                });
+                document.getElementById('keteranganPerubahanFinal').value = values.join(', ');
+                return values.join(', ');
+            }
+
+            // --- STREAMING_CHUNK:Logika Preview... ---
+            // --- FUNGSI PREVIEW ---
+            function generatePreview() {
+                // Validasi basic sebelum preview
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return false;
+                }
+
+                const namaKK = document.getElementById('namaKK').value;
+                const dataAnggota = kumpulkanDataAnggota();
+                const keteranganStr = kumpulkanKeteranganPerubahan();
+
+                // Isi data preview (Text basic)
+                document.getElementById('previewNamaKKTitle').textContent = `Keluarga Bpk/Ibu ${namaKK}`;
+                document.getElementById('prevNoKK').textContent = document.getElementById('noKK').value;
+                document.getElementById('prevAlamat').textContent = document.getElementById('alamat').value;
+                document.getElementById('prevNoWA').textContent = document.getElementById('noWA').value;
+                document.getElementById('prevStatus').textContent = document.getElementById('statusTinggal').value;
+                document.getElementById('prevJml').textContent = document.getElementById('jmlAnggota').value + ' Orang';
+                document.getElementById('prevKendaraan').textContent = document.getElementById('kendaraan').value || 'Tidak ada/Tidak diisi';
+                document.getElementById('prevPerubahan').textContent = keteranganStr || 'Tidak ada perubahan';
+
+                // Isi tabel preview anggota
+                const tbody = document.getElementById('prevTableAnggotaBody');
+                tbody.innerHTML = ''; // Kosongkan dulu
+                
+                const rows = anggotaContainer.querySelectorAll('.anggota-row:not(#anggotaTemplate)');
+                let hasAnggota = false;
+
+                rows.forEach((row, index) => {
+                    const nama = row.querySelector('.input-nama-anggota').value.trim();
+                    const nik = row.querySelector('.input-nik-anggota').value.trim();
+                    const pekerjaan = row.querySelector('.input-pekerjaan-anggota').value.trim();
+
+                    if (nama) {
+                        hasAnggota = true;
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${index + 1}</td>
+                            <td class="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-900">${nama}</td>
+                            <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${nik || '-'}</td>
+                            <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${pekerjaan || '-'}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    }
+                });
+
+                if (!hasAnggota) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td colspan="4" class="px-4 py-4 text-center text-sm text-gray-500 italic">Tidak ada data anggota tambahan yang diinput.</td>`;
+                    tbody.appendChild(tr);
+                }
+
+                // Tampilkan area preview
+                previewArea.classList.remove('hidden');
+                // Scroll ke area preview
+                previewArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                return true;
+            }
+
+            btnPreview.addEventListener('click', () => {
+                generatePreview();
+            });
+
+            // Mencegah form submit default jika menekan enter di input text
+            form.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+                    e.preventDefault();
+                }
+            });
+
+            // --- STREAMING_CHUNK:Logika Kirim Data (Fetch API)... ---
+            // --- SUBMIT FORM KE GOOGLE SHEETS ---
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                // Update hidden fields terlebih dahulu
+                kumpulkanDataAnggota();
+                kumpulkanKeteranganPerubahan();
+
+                // Tampilkan preview dan paksa user cek sebelum lanjut
+                if(previewArea.classList.contains('hidden')){
+                   showAlert('Perhatian', 'Silakan klik "Lihat Preview" terlebih dahulu untuk memeriksa data Anda sebelum menyimpan.', 'warning');
+                   return;
+                }
+
+                // Cek URL Web App (Penting agar user tidak kebingungan)
+                if (GOOGLE_SCRIPT_URL.includes('https://script.google.com/macros/s/AKfycbxIdGqdNLFX5AQ975SeUqAEjRCPvlM8I3wow7482tyZkdGeH2kvPG7F511VnjWgdVCU/exec')) {
+                    showAlert('Konfigurasi Belum Selesai', 'Anda belum mengganti GOOGLE_SCRIPT_URL di dalam kode dengan URL Web App hasil deploy Anda.', 'error');
+                    return;
+                }
+
+                // Fungsi konfirmasi lanjutan (diambil alih oleh tombol konfirmasi di preview area)
+                showAlert('Informasi', 'Silakan klik tombol hijau "Ya, Data Sudah Benar & Simpan" di bawah tabel preview.', 'info');
+            });
+
+            // Tombol "Ya, Simpan" di dalam area Preview
+            btnConfirmSimpan.addEventListener('click', () => {
+                
+                const formData = new FormData(form);
+                const loading = document.getElementById('loadingOverlay');
+                
+                // Tambahkan timestamp secara manual di sisi client (opsional, server gs juga bisa)
+                formData.append('timestamp', new Date().toLocaleString('id-ID'));
+
+                // Tampilkan loading
+                loading.style.display = 'flex';
+
+                fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    // mode: 'no-cors' dihilangkan agar bisa menangkap respon json dari web app (jika disetting demikian). 
+                    // Namun jika Web App setting permissionnya strict, gunakan mode: 'no-cors'.
+                    // Secara umum form data submission lebih baik dikirim urlencoded/json
+                    body: formData
+                })
+                .then(response => {
+                    // Karena ini call ke Google Apps Script dari domain luar, seringkali response.ok tidak reliable jika CORS tidak diset penuh.
+                    // Asumsi sukses jika promise resolve.
+                    loading.style.display = 'none';
+                    showAlert('Berhasil!', 'Data pendataan warga berhasil disimpan ke dalam sistem.', 'success');
+                    
+                    // Reset Form dan UI
+                    form.reset();
+                    previewArea.classList.add('hidden');
+                    
+                    // Reset dynamic rows sisakan 1
+                    const rows = anggotaContainer.querySelectorAll('.anggota-row:not(#anggotaTemplate)');
+                    rows.forEach(r => r.remove());
+                    anggotaCount = 0;
+                    tambahAnggota();
+                    
+                    window.scrollTo(0, 0);
+                })
+                .catch(error => {
+                    loading.style.display = 'none';
+                    console.error('Error!', error.message);
+                    showAlert('Gagal Menyimpan', 'Terjadi kesalahan jaringan atau konfigurasi server. Silakan coba lagi nanti.', 'error');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
